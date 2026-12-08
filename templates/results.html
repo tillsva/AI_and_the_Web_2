@@ -1,0 +1,31 @@
+
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+</head>
+<body>
+  <form action="/search" method="get">
+    <input type="text" name="q" value="{{ query }}">
+    <button type="submit">Search</button>
+  </form>
+
+  {% if query %}
+    <p>Results for <strong>{{ query }}</strong> ({{ results|length }}):</p>
+
+    {% if results %}
+      <ul>
+        {% for item in results %}
+          <li>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.snippet }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No results</p>
+    {% endif %}
+  {% else %}
+    <p>Search for something.</p>
+  {% endif %}
+</body>
+</html>
