@@ -1,0 +1,5 @@
+# Search index folder (rebuilt by running crawler.py)
+indexdir/
+
+# Python cache files
+__pycache__/
