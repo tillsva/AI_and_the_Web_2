@@ -1,17 +1,21 @@
 """
 crawler.py - standalone web crawler for out search engine.
 """
+import os
 import time
 from urllib.parse import urljoin, urlparse
+
 import requests
 from bs4 import BeautifulSoup
+from whoosh.index import create_in
+from whoosh.fields import *
 
 
 START_URL = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 MAX_PAGES = 200
 DELAY = 0.5
 
-def crawl(start_url):
+def crawl(start_url, writer):
     server = urlparse(start_url).netloc
     to_visit = [start_url]
     visited = set()
@@ -21,26 +25,28 @@ def crawl(start_url):
         if url in visited:
             continue
         visited.add(url)
-        # Download the page; skip it if the server cannot be reached 
 
-        try: 
+        # page download
+        try:
             response = requests.get(url, timeout=10)
         except requests.RequestException as error:
             print(f" COuld not reachout {url}: {error}")
             continue
 
-        #Only process successful HTML responses (no images, PDFs, ...)
         content_type = response.headers.get("Content-Type", "")
-        if response.status_code !=200 or "text/html" not in content_type:
+        if response.status_code != 200 or "text/html" not in content_type:
             continue
 
-        #Parse the HTML and extract title and visible text
+        #extracting title and  text
         soup = BeautifulSoup(response.text, "html.parser")
         title = soup.title.string.strip() if soup.title and soup.title.string else url
         text = soup.get_text(separator=" ", strip=True)
         print(f"[{len(visited)}] {title} - {url}")
 
-        # Find all links and keep only those on the same server
+        # Add the page to the index
+        writer.add_document(url=url, title=title, content=text)
+
+
         for link in soup.find_all("a", href=True):
             new_url = urljoin(url, link["href"]).split("#")[0]  # Remove fragment
             if urlparse(new_url).netloc == server and new_url not in visited:
@@ -48,6 +54,12 @@ def crawl(start_url):
         time.sleep(DELAY)
 
     print(f"\nDone: visited {len(visited)} pages.")
-    
-if __name__=="__main__":
-    crawl(START_URL)
+
+
+if __name__ == "__main__":
+    schema = Schema(url=ID(stored=True), title=TEXT(stored=True), content=TEXT)
+    os.makedirs("indexdir", exist_ok=True)
+    ix = create_in("indexdir", schema)
+    writer = ix.writer()
+    crawl(START_URL, writer)
+    writer.commit()

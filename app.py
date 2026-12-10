@@ -1,26 +1,23 @@
-from flask import Flask
-from flask import request
-from flask import render_template
+from flask import Flask, request, render_template
+
+from search import search
 
 app = Flask(__name__)
 
-#Landing page
+
+# Landing page: shows the search form
 @app.route("/")
 def home():
     return render_template("home.html", title="Search Engine")
 
-DOCUMENTS = [
-    {"title": "Test 1", "snippet": "This is the first test"},
-    {"title": "Second Test", "snippet": "I am the second test."},
-    {"title": "BREAKING: TEST", "snippet": "Only a test."},
-]
 
+# Results page: /search?q=some+words
 @app.route("/search", methods=["GET"])
-def search():
-    q = request.args.get("q")
-    results = DOCUMENTS
+def search_page():
+    q = request.args.get("q", "").strip()
+    results = search(q.split()) if q else []
     return render_template("results.html", title="Results", query=q, results=results)
 
 
-
-app.run(debug=True)
+if __name__ == "__main__":
+    app.run(debug=True)
