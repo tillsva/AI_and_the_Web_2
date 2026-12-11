@@ -9,11 +9,11 @@ import requests
 from bs4 import BeautifulSoup
 from whoosh.index import create_in
 from whoosh.fields import *
-
+from whoosh.analysis import StemmingAnalyzer, StandardAnalyzer
 
 START_URL = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 MAX_PAGES = 200
-DELAY = 0.5
+DELAY = 0
 
 def crawl(start_url, writer):
     server = urlparse(start_url).netloc
@@ -43,8 +43,8 @@ def crawl(start_url, writer):
         text = soup.get_text(separator=" ", strip=True)
         print(f"[{len(visited)}] {title} - {url}")
 
-        # Add the page to the index
-        writer.add_document(url=url, title=title, content=text)
+        # Add the page to the index + Extra spell field for the spellchecker 
+        writer.add_document(url=url, title=title, content=text, spell=text)
 
 
         for link in soup.find_all("a", href=True):
@@ -57,7 +57,11 @@ def crawl(start_url, writer):
 
 
 if __name__ == "__main__":
-    schema = Schema(url=ID(stored=True), title=TEXT(stored=True), content=TEXT)
+    #Schema with a Stemminganalyzer to get more results and the "spell" field with the StandardAnalyzer to enable suggestions without the stemmed version  
+    schema = Schema(url=ID(stored=True), 
+                    title=TEXT(stored=True, analyzer=StemmingAnalyzer()), 
+                    content=TEXT(stored=True, analyzer=StemmingAnalyzer()),
+                    spell=TEXT(analyzer=StandardAnalyzer()))
     os.makedirs("indexdir", exist_ok=True)
     ix = create_in("indexdir", schema)
     writer = ix.writer()

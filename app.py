@@ -15,8 +15,10 @@ def home():
 @app.route("/search", methods=["GET"])
 def search_page():
     q = request.args.get("q", "").strip()
-    results = search(q.split()) if q else []
-    return render_template("results.html", title="Results", query=q, results=results)
+    d = search(q.split()) if q else []
+    results = d["results"]
+    suggestion = d["suggestion"]
+    return render_template("results.html", title="Results", query=q, results=results, suggestion=suggestion)
 
 
 if __name__ == "__main__":

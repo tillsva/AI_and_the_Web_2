@@ -12,11 +12,20 @@
 
   {% if query %}
     <p>Results for <strong>{{ query }}</strong> ({{ results|length }}):</p>
-
+    {% if suggestion %}
+      <p>
+        Did you mean: <a href="{{ url_for('search_page', q=suggestion)}}">
+          {{suggestion}}
+        </a>?
+      </p>
+    {% endif %}
     {% if results %}
       <ul>
         {% for item in results %}
-          <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+        <li>
+          <a href="{{ item.url }}">{{ item.title }}</a>
+          <p> {{item.demo}}</p>
+        </li>
         {% endfor %}
       </ul>
     {% else %}

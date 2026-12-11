@@ -1,6 +1,13 @@
-# AI_and_the_Web_2
+# Artificial Intelligence and the Web Task 2
 
-#assignment 2
+## Description 
+This is a simple search engine for a website, consisting of a web crawler, a Whoosh search index, and a Flask based web interface. 
+
+## Features 
+- Crawls internal links and indexes HTML pages
+- Searches page titles and content using stemming
+- Gives suggestions for search queries 
+- Display search results with title, URL and text previews 
 
 ## Setup
 ```
